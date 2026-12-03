@@ -15,7 +15,7 @@
   <main class="tela-inicial" aria-label="Tela inicial do HabitFlow">
     <h1 class="sr-only">HabitFlow - Construa os seus hábitos</h1>
     <button type="button" class="btn-tela" id="btn-login">Login</button>
-    <a href="app.html" class="btn-tela" id="btn-entrar">Entrar</a>
+    <button type="button" class="btn-tela" id="btn-entrar">Entrar</button>
   </main>
 
   <div class="modal-fundo" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
@@ -41,6 +41,149 @@
         <p class="erro" id="auth-erro" role="alert"></p>
         <button type="submit" class="btn-enviar" id="btn-enviar">Entrar</button>
       </form>
+    </div>
+  </div>
+
+  <div class="layout-app" id="app-habitflow">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h1>HabitFlow</h1>
+        <p class="slogan">construa os seus habitos</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegacao principal">
+        <ul>
+          <li><a href="#visao-geral" class="nav-item ativo" id="link-visao-geral" onclick="AtivarTela('visao-geral', 'link-visao-geral')">Visao Geral</a></li>
+          <li><a href="#meu-checklist" class="nav-item" id="link-meu-checklist" onclick="AtivarTela('meu-checklist', 'link-meu-checklist')">Meu checklist</a></li>
+          <li><a href="#perfil" class="nav-item" id="link-perfil" onclick="AtivarTela('perfil', 'link-perfil')">Perfil</a></li>
+          <li><button type="button" class="nav-item nav-sair" id="link-sair" onclick="Sair()">Sair / Voltar</button></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-logo-img">
+        <img src="img/logo-habitflow.png" alt="HabitFlow - Construa os seus hábitos">
+      </div>
+    </aside>
+
+    <div class="painel-conteudo">
+      <header class="topbar">
+        <div class="saudacao-usuario">
+          <p>Bem-vindo(a), <strong id="usuario-nome">Usuario</strong></p>
+        </div>
+      </header>
+
+      <main class="conteudo-telas" id="main-tela">
+        <details name="tela-habitflow" open>
+          <summary hidden>Painel</summary>
+
+          <div id="painel-inicio">
+            <section id="visao-geral" class="tela-secao tela-ativa">
+              <header class="secao-cabecalho">
+                <h2>Grafico de Progresso <span class="subtitulo">(visao geral)</span></h2>
+              </header>
+
+              <article class="card-destaque progresso-geral-card">
+                <p class="frase-motivacional">Monitore e conquiste <strong>seus objetivos diarios.</strong></p>
+
+                <div class="grafico-pizza-wrapper" style="display: flex; justify-content: center; margin: 20px 0;">
+                  <div class="grafico-pizza" id="grafico-pizza" style="width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(var(--azul) 0% 0%, var(--borda) 0% 100%); display: flex; align-items: center; justify-content: center;">
+                    <div class="grafico-pizza-centro" style="width: 90px; height: 90px; border-radius: 50%; background: var(--cinza); display: flex; align-items: center; justify-content: center;">
+                      <span id="progresso-geral-texto" style="font-size: 18px; font-weight: bold; color: var(--azul);">0%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="barra-progresso-container" style="display: none;">
+                  <div class="barra-progresso-preenchimento" id="progresso-geral-barra" style="width: 0%;"></div>
+                </div>
+
+                <p class="progresso-contador">
+                  <span id="contador-habitos-concluidos">0</span> habitos feitos /
+                  <span id="contador-habitos-total">0</span> total
+                </p>
+              </article>
+
+              <section class="indicadores-resumo-secao">
+                <div class="indicadores-container" aria-label="Resumo geral de desempenho">
+                  <div class="card-indicador">
+                    <h4>Habitos Ativos</h4>
+                    <p class="valor-indicador" id="indicador-habitos-ativos">0</p>
+                  </div>
+                  <div class="card-indicador">
+                    <h4>Categorias</h4>
+                    <p class="valor-indicador" id="indicador-categorias">0</p>
+                  </div>
+                  <div class="card-indicador">
+                    <h4>Dias Acumulados</h4>
+                    <p class="valor-indicador" id="indicador-dias-acumulados">0</p>
+                  </div>
+                </div>
+              </section>
+            </section>
+
+            <section id="meu-checklist" class="tela-secao">
+              <header class="secao-cabecalho">
+                <h2>Meu Checklist</h2>
+                <p class="descricao-secao">Marque como concluido, edite ou remova tarefas. O progresso reflete na Visao Geral.</p>
+              </header>
+
+              <div class="barra-ferramentas-checklist">
+                <form id="form-nova-tarefa" class="form-tarefa-inline" onsubmit="event.preventDefault();">
+                  <label for="campo-nova-tarefa" class="sr-only">Nome da nova tarefa</label>
+                  <input type="text" id="campo-nova-tarefa" placeholder="Pesquise uma tarefa...">
+                  <button type="button" class="btn-primario" id="btn-adicionar-tarefa" onclick="CriarHabito()">Adicionar tarefa +</button>
+                </form>
+
+                <div class="filtro-checklist-container">
+                  <label for="filtro-checklist" class="sr-only">Filtrar tarefas</label>
+                  <select id="filtro-checklist">
+                    <option value="todas">Todas (Completas e Incompletas)</option>
+                    <option value="concluidas">Completas</option>
+                    <option value="pendentes">Incompletas / Pendentes</option>
+                  </select>
+                </div>
+              </div>
+
+              <section class="habitos-hoje-secao">
+                <ul class="lista-habitos-hoje" id="lista-habitos-hoje">
+                  <li class="item-vazio" id="mensagem-vazio-hoje">
+                    Nenhuma tarefa cadastrada no checklist. Clique abaixo para adicionar.
+                  </li>
+                </ul>
+              </section>
+            </section>
+          </div>
+        </details>
+
+        <details name="tela-habitflow">
+          <summary hidden>Perfil</summary>
+
+          <section id="perfil" tabindex="-1" class="tela-secao tela-ativa" aria-labelledby="perfil-titulo">
+            <header class="secao-cabecalho">
+              <h2 id="perfil-titulo" class="frase-motivacional">Meu <strong>Perfil</strong></h2>
+            </header>
+
+            <article class="card-formulario">
+              <div class="progresso-geral-card">
+                <img id="perfil-avatar" src="img/logo-habitflow.png" width="112" height="112" alt="Foto de perfil">
+              </div>
+
+              <div>
+                <hr>
+                <div class="grupo-campo">
+                  <label class="frase-motivacional" for="perfil-nome"><strong>NOME DE USUÁRIO</strong></label>
+                  <input type="text" id="perfil-nome" readonly placeholder="Não informado">
+                </div>
+                <hr>
+                <div class="grupo-campo">
+                  <label class="frase-motivacional" for="perfil-email"><strong>E-MAIL</strong></label>
+                  <input type="email" id="perfil-email" readonly placeholder="Não informado">
+                </div>
+              </div>
+            </article>
+          </section>
+        </details>
+      </main>
     </div>
   </div>
 

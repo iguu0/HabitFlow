@@ -1,85 +1,187 @@
-(function () {
-  var modal = document.getElementById('modal');
-  if (!modal) return;
+/* =====================================================================
+    Criação de conta
+   ===================================================================== */
 
-  var USUARIOS = 'habitflow_usuarios';   
-  var SESSAO   = 'habitflow_usuario';    
+const modal = document.getElementById('modal');
+const formulario = document.getElementById('form-auth');
+const mensagemErro = document.getElementById('auth-erro');
 
-  var form = document.getElementById('form-auth');
-  var erro = document.getElementById('auth-erro');
-  var modo = 'login';
+let modo = 'login';
 
-  function ler(chave, padrao) {
-    try { return JSON.parse(localStorage.getItem(chave)) || padrao; } catch (e) { return padrao; }
+// Mudar entre login e cadastro
+function mudarModo(novoModo) {
+  modo = novoModo;
+
+  if (modo === 'cadastro') {
+    document.getElementById('modal-caixa').classList.add('modo-cadastro');
+    document.getElementById('aba-cadastro').classList.add('ativa');
+    document.getElementById('aba-login').classList.remove('ativa');
+
+    document.getElementById('btn-enviar').textContent = 'Criar conta';
+    document.getElementById('modal-titulo').textContent = 'Crie sua conta';
+    document.getElementById('modal-sub').textContent = 'Preencha os dados para começar a construir seus hábitos.';
+    document.getElementById('auth-senha').autocomplete = 'new-password';
+
+  } else {
+    document.getElementById('modal-caixa').classList.remove('modo-cadastro');
+    document.getElementById('aba-login').classList.add('ativa');
+    document.getElementById('aba-cadastro').classList.remove('ativa');
+
+    document.getElementById('btn-enviar').textContent = 'Entrar';
+    document.getElementById('modal-titulo').textContent = 'Acesse sua conta';
+    document.getElementById('modal-sub').textContent = 'Entre com seu e-mail e senha.';
+    document.getElementById('auth-senha').autocomplete = 'current-password';
   }
-  function gravar(chave, valor) {
-    try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) {}
+
+  mensagemErro.textContent = '';
+}
+
+// Abrir o modal
+function abrirLogin() {
+  mudarModo('login');
+  modal.classList.add('aberto');
+  document.getElementById('auth-email').focus();
+}
+
+// Fechar o modal
+function fecharLogin() {
+  modal.classList.remove('aberto');
+  formulario.reset();
+  mensagemErro.textContent = '';
+}
+
+// Botões
+document.getElementById('btn-login').onclick = abrirLogin;
+document.getElementById('btn-entrar').onclick = abrirLogin;
+document.getElementById('btn-fechar').onclick = fecharLogin;
+
+document.getElementById('aba-login').onclick = function() {
+  mudarModo('login');
+};
+
+document.getElementById('aba-cadastro').onclick = function() {
+  mudarModo('cadastro');
+};
+
+// Fechar clicando fora do modal
+modal.onclick = function(evento) {
+  if (evento.target === modal) {
+    fecharLogin();
+  }
+};
+
+// Fechar apertando ESC
+document.onkeydown = function(evento) {
+  if (evento.key === 'Escape') {
+    fecharLogin();
+  }
+};
+
+// Verificar formulário
+formulario.onsubmit = function(evento) {
+  evento.preventDefault();
+
+  let nome = document.getElementById('auth-nome').value.trim();
+  let email = document.getElementById('auth-email').value.trim().toLowerCase();
+  let senha = document.getElementById('auth-senha').value;
+
+  // Verificar e-mail
+  if (!email.includes('@') || !email.includes('.')) {
+    mensagemErro.textContent = 'Informe um e-mail válido.';
+    return;
   }
 
-  function definirModo(novo) {
-    modo = novo;
-    var cad = modo === 'cadastro';
-    document.getElementById('modal-caixa').classList.toggle('modo-cadastro', cad);
-    document.getElementById('aba-login').classList.toggle('ativa', !cad);
-    document.getElementById('aba-cadastro').classList.toggle('ativa', cad);
-    document.getElementById('btn-enviar').textContent = cad ? 'Criar conta' : 'Entrar';
-    document.getElementById('modal-titulo').textContent = cad ? 'Crie sua conta' : 'Acesse sua conta';
-    document.getElementById('modal-sub').textContent = cad
-      ? 'Preencha os dados para começar a construir seus hábitos.'
-      : 'Entre com seu e-mail e senha.';
-    document.getElementById('auth-senha').autocomplete = cad ? 'new-password' : 'current-password';
-    erro.textContent = '';
+  // Verificar senha
+  if (senha.length < 4) {
+    mensagemErro.textContent = 'A senha deve ter pelo menos 4 caracteres.';
+    return;
   }
 
-  function abrir(m) {
-    definirModo(m || 'login');
-    modal.classList.add('aberto');
-    setTimeout(function () {
-      document.getElementById(modo === 'cadastro' ? 'auth-nome' : 'auth-email').focus();
-    }, 50);
-  }
-  function fechar() { modal.classList.remove('aberto'); form.reset(); erro.textContent = ''; }
+  // Pegar usuários salvos
+  let usuarios = JSON.parse(localStorage.getItem('habitflow_usuarios')) || [];
 
-  document.getElementById('btn-login').addEventListener('click', function () { abrir('login'); });
-  document.getElementById('btn-fechar').addEventListener('click', fechar);
-  document.getElementById('aba-login').addEventListener('click', function () { definirModo('login'); });
-  document.getElementById('aba-cadastro').addEventListener('click', function () { definirModo('cadastro'); });
-  modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+  let usuarioEncontrado = null;
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var nome = document.getElementById('auth-nome').value.trim();
-    var email = document.getElementById('auth-email').value.trim().toLowerCase();
-    var senha = document.getElementById('auth-senha').value;
-    var usuarios = ler(USUARIOS, []);
+  // Se estiver criando uma conta
+  if (modo === 'cadastro') {
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = 'Informe um e-mail válido.'; return; }
-    if (senha.length < 4) { erro.textContent = 'A senha deve ter pelo menos 4 caracteres.'; return; }
-
-    var usuario;
-    if (modo === 'cadastro') {
-      if (!nome) { erro.textContent = 'Informe seu nome.'; return; }
-      if (usuarios.some(function (u) { return u.email === email; })) {
-        erro.textContent = 'Já existe uma conta com esse e-mail.'; return;
-      }
-      usuario = { nome: nome, email: email, senha: btoa(unescape(encodeURIComponent(senha))) };
-      usuarios.push(usuario);
-      gravar(USUARIOS, usuarios);
-    } else {
-      var cod = btoa(unescape(encodeURIComponent(senha)));
-      usuario = usuarios.filter(function (u) { return u.email === email && u.senha === cod; })[0];
-      if (!usuario) { erro.textContent = 'E-mail ou senha incorretos.'; return; }
+    if (nome === '') {
+      mensagemErro.textContent = 'Informe seu nome.';
+      return;
     }
 
-    gravar(SESSAO, { nome: usuario.nome, email: usuario.email });
-    window.location.href = 'app.html';
-  });
-})();
+    // Verificar se o e-mail já existe
+    for (let i = 0; i < usuarios.length; i++) {
+      if (usuarios[i].email === email) {
+        mensagemErro.textContent = 'Já existe uma conta com esse e-mail.';
+        return;
+      }
+    }
 
+    // Criar novo usuário
+    usuarioEncontrado = {
+      nome: nome,
+      email: email,
+      senha: btoa(unescape(encodeURIComponent(senha)))
+    };
+
+    usuarios.push(usuarioEncontrado);
+
+    localStorage.setItem('habitflow_usuarios', JSON.stringify(usuarios));
+
+  } else {
+
+    // Procurar usuário para fazer login
+    for (let i = 0; i < usuarios.length; i++) {
+      if (
+        usuarios[i].email === email &&
+        usuarios[i].senha === btoa(unescape(encodeURIComponent(senha)))
+      ) {
+        usuarioEncontrado = usuarios[i];
+      }
+    }
+
+    if (usuarioEncontrado === null) {
+      mensagemErro.textContent = 'E-mail ou senha incorretos.';
+      return;
+    }
+  }
+
+  // Salvar sessão
+  let sessao = {
+    nome: usuarioEncontrado.nome,
+    email: usuarioEncontrado.email
+  };
+
+  localStorage.setItem('habitflow_usuario', JSON.stringify(sessao));
+
+  EntrarNoApp(sessao);
+};
+
+// Entrar no aplicativo
+function EntrarNoApp(usuario) {
+  document.body.classList.remove('pagina-inicial');
+  document.body.classList.add('app-ativa');
+
+  modal.classList.remove('aberto');
+
+  document.getElementById('usuario-nome').textContent = usuario.nome;
+  document.getElementById('perfil-nome').value = usuario.nome;
+  document.getElementById('perfil-email').value = usuario.email;
+}
+
+// Sair do aplicativo
+function Sair() {
+  localStorage.removeItem('habitflow_usuario');
+
+  document.body.classList.remove('app-ativa');
+  document.body.classList.add('pagina-inicial');
+
+  window.scrollTo(0, 0);
+}
 
 /* =====================================================================
-   APP (app.html)
+   Pós criação de conta
    ===================================================================== */
 // Elementos e informações usados pela tela.
 const habitos = document.getElementById("lista-habitos-hoje");

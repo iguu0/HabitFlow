@@ -44,6 +44,18 @@ a { color: inherit; text-decoration: none; }
   min-height: 100vh;
 }
 
+.pagina-inicial .layout-app,
+.app-ativa .tela-inicial {
+  display: none;
+}
+
+.app-ativa {
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  overflow: auto;
+}
+
 /*  SIDEBAR  */
 
 .sidebar {
