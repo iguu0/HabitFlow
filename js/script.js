@@ -36,9 +36,15 @@ function mudarModo(novoModo) {
   mensagemErro.textContent = '';
 }
 
-// Abrir o modal
 function abrirLogin() {
   mudarModo('login');
+  modal.classList.add('aberto');
+  document.getElementById('auth-email').focus();
+}
+
+// Abrir o modal
+function abrirCadastro() {
+  mudarModo('cadastro');
   modal.classList.add('aberto');
   document.getElementById('auth-email').focus();
 }
@@ -52,7 +58,7 @@ function fecharLogin() {
 
 // Botões
 document.getElementById('btn-login').onclick = abrirLogin;
-document.getElementById('btn-entrar').onclick = abrirLogin;
+document.getElementById('btn-criar-conta').onclick = abrirCadastro;
 document.getElementById('btn-fechar').onclick = fecharLogin;
 
 document.getElementById('aba-login').onclick = function() {
